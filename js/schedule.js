@@ -367,7 +367,7 @@
 
     ctx.fillStyle = '#8a93a0';
     ctx.font = '400 12px ' + FONT;
-    ctx.fillText('由选课助手生成 · ' + new Date().toLocaleDateString('zh-CN'), pad, H - pad - 10);
+    ctx.fillText('由北大选课模拟生成 · ' + new Date().toLocaleDateString('zh-CN'), pad, H - pad - 10);
     return canvas;
   }
 

@@ -1,4 +1,4 @@
-# 选课助手
+# 北大选课模拟 · PKU Course Selection Simulator
 
 把教务导出的全校课表变成一个能搜索、能筛选、能排课表的静态网页。纯前端，没有构建步骤，也没有第三方依赖：双击 `index.html` 就能用，也可以直接放到 GitHub Pages 上。
 
