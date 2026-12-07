@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选课助手 · 2026-27学年第2学期</title>
+  <meta name="description" content="全校课表搜索与筛选，实时判断与已选课程是否冲突，自动排出我的课表。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fed'/%3E%3Cpath d='M7 11h18M7 11v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V11M7 11V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M11 16h4v4h-4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="currentColor"/>
+        <path d="M7 11h18M7 11v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V11M7 11V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M11 16h4v4h-4z" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>选课助手</h1>
+        <p id="semester">加载中…</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="head-stat" class="head-stat"></span>
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="切换深色/浅色" title="切换深色/浅色">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="browse">选课浏览</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="schedule">
+      我的课表 <span id="tab-badge" class="badge">0</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ============ 选课浏览 ============ -->
+    <section id="view-browse" class="view is-active">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="搜索课程名、课程号、教师、院系、备注；多个关键词用空格隔开">
+        <kbd>/</kbd>
+      </div>
+
+      <div class="browse">
+        <aside class="filters" aria-label="筛选条件">
+          <div class="filter-group">
+            <div class="filter-head"><span>开课院系</span></div>
+            <div class="dd" id="dept-dd">
+              <button type="button" class="dd-btn" id="dept-btn">
+                <span class="dd-value">全部院系</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="dd-panel">
+                <input id="dept-search" type="search" placeholder="搜索院系" autocomplete="off">
+                <div class="dd-actions">
+                  <button type="button" class="link" data-act="all">全选</button>
+                  <button type="button" class="link" data-act="none">清空</button>
+                </div>
+                <div id="dept-list" class="dd-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-head"><span>课程体系</span></div>
+            <div id="cat-chips" class="chips"></div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-head"><span>与已选课程</span></div>
+            <div id="conflict-seg" class="seg">
+              <button type="button" data-key="all" class="is-active">全部</button>
+              <button type="button" data-key="free">不冲突</button>
+              <button type="button" data-key="conflict">冲突</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-head"><span>学分</span></div>
+            <div id="credit-chips" class="chips"></div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-head"><span>上课日</span></div>
+            <div id="day-chips" class="chips"></div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-head"><span>状态</span></div>
+            <div id="status-chips" class="chips"></div>
+          </div>
+
+          <button id="reset" type="button" class="btn is-ghost is-block">清空全部筛选</button>
+        </aside>
+
+        <div class="results">
+          <div class="results-head">
+            <div id="result-count" class="result-count"></div>
+            <label class="sort">排序
+              <select id="sort">
+                <option value="default">课表原顺序</option>
+                <option value="credit-desc">学分 高 → 低</option>
+                <option value="credit-asc">学分 低 → 高</option>
+                <option value="name">课程名</option>
+                <option value="no">课程号</option>
+              </select>
+            </label>
+          </div>
+          <div id="list" class="list"></div>
+          <div id="pager" class="pager"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 我的课表 ============ -->
+    <section id="view-schedule" class="view">
+      <div class="toolbar">
+        <div class="week-picker">
+          <span class="label">周次</span>
+          <div id="week-bar" class="chips"></div>
+        </div>
+        <div class="tool-actions">
+          <button id="btn-export" type="button" class="btn">导出图片</button>
+          <button id="btn-print" type="button" class="btn">打印</button>
+          <button id="btn-share" type="button" class="btn">复制分享链接</button>
+          <button id="btn-clear" type="button" class="btn is-ghost">清空课表</button>
+        </div>
+      </div>
+
+      <div id="stats" class="stats"></div>
+      <div id="tt-wrap" class="tt-wrap"></div>
+      <div id="tbd-box"></div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>已选课程</h2><span id="sel-count" class="count"></span></div>
+        <div id="sel-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>备选清单</h2><span id="wish-count" class="count"></span></div>
+        <div id="wish-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/courses.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/browse.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
